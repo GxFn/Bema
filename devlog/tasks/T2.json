@@ -1,0 +1,79 @@
+{
+  "id": "T2",
+  "title": "最小能干活的",
+  "stage": 1,
+  "owner": "builder",
+  "reviewer": "architect",
+  "depends": [
+    "T1"
+  ],
+  "state": "done",
+  "updated": "2026-12-29",
+  "exits": [
+    {
+      "id": "T2.1",
+      "text": "契约 A1 到 A5、B1、B4 到 B9、C1 到 C4、C8、D1 到 D6、E1 到 E10 各有测试，全过",
+      "met": true,
+      "evidence": [
+        "file:test/ledger.test.ts",
+        "file:test/vendor.test.ts",
+        "file:test/context.test.ts",
+        "file:test/loop.test.ts",
+        "file:test/tools.test.ts",
+        "A1 到 A5：`ledger`，A4 另有 `tools`；B1、B4 到 B9：`vendor`；C1 到 C4、C8：`context`，C4 里 `read` 的上限也在那里；D1 到 D6：`loop`；E1 到 E10：`tools`。都随 `npm test` 跑"
+      ]
+    },
+    {
+      "id": "T2.2",
+      "text": "`bema run` 照契约“命令行”一节能用：`--json` 的每一行都合 `Event` 的形状，最后一行是 `end`，退出码对",
+      "met": true,
+      "evidence": [
+        "file:test/cli.test.ts",
+        "`--json` 的每一行都照 `Event` 的形状查，最后一行是 `end`；退出码 0、1、2、130 各一例"
+      ]
+    },
+    {
+      "id": "T2.3",
+      "text": "在考场的围栏里，经记账口，用真模型做完三件自己出的小活：改一个错、加一个功能、回答一个要跑命令才知道的问题",
+      "met": true,
+      "evidence": [
+        "file:devlog/data/2026-12-23-T2-small.txt",
+        "在 `exam/fence.sh` 里，经记账口，`deepseek-flash`，提交 6e1f467：改一个错（合并区间，连加两条测试）5 次 $0.0023 12 秒；加一个功能（计数脚本加 `--json`）8 次 $0.0053 25 秒；回答问题（哪个提交改的重试次数、哪份日志错误最多）4 次 $0.0020 10 秒。三件都逐项核过，全对",
+        "三趟 17 次调用，我们记的 token 和记账口逐条相同：对账印出来的字也在那份文件里。三个小仓库、逐条的事件、数据夹没有留"
+      ]
+    },
+    {
+      "id": "T2.4",
+      "text": "开场白加五样工具的说明不超过 2,500 token，写出实数",
+      "met": true,
+      "evidence": [
+        "file:devlog/data/2026-12-23-T2-small.txt",
+        "T2 收工时，一个字的题面，头一次调用的输入一共 1,283 token（开场白、五样工具的说明和题面都在内），记账口量的，提交 6e1f467；上限 2,500。后来说明改短了，现在的数见 T9.4"
+      ]
+    },
+    {
+      "id": "T2.5",
+      "text": "十一道公开题，和 mini-SWE-agent 各跑五遍，成绩、花费并排写出来；五十五趟里少做成六趟以上的，查明原因再往下做",
+      "met": true,
+      "evidence": [
+        "我们 54/55，每做成一趟 $0.0243（高峰价），每趟中位数 15 次、71 秒；mini-SWE-agent 55/55，$0.0413，23 次、270 秒。少做成一趟，没到六趟",
+        "file:devlog/data/2026-12-23-T2-public.jsonl",
+        "file:exam/README.md",
+        "没做成的那一趟（`vuejs__core-10522` 第四遍）从头看过流水：模型认错了一条现成的快照，不是循环或工具出错；四个对手里有两个也在这一道上丢过一趟"
+      ]
+    },
+    {
+      "id": "T2.6",
+      "text": "写出 `src/` 的行数；超过三千行，先减再往下做",
+      "met": true,
+      "evidence": [
+        "T2 收工时（提交 b7a3f4f）`src/` 2,270 行，没到三千"
+      ]
+    }
+  ],
+  "blockers": [],
+  "reviewed": {
+    "by": "architect",
+    "date": "2026-12-29"
+  }
+}

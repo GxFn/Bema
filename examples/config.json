@@ -1,0 +1,20 @@
+{
+  "keys": "~/.bema/env",
+  "vendors": {
+    "deepseek": { "url": "https://api.deepseek.com/anthropic", "key": "DEEPSEEK_API_KEY" }
+  },
+  "models": {
+    "deepseek-flash": {
+      "vendor": "deepseek", "window": 1000000, "maxOutput": 32000, "compactAt": 200000,
+      "usd": [{ "input": 0.30, "cacheRead": 0.006, "cacheWrite": 0.30, "output": 1.20 }]
+    },
+    "deepseek-v4-pro": {
+      "vendor": "deepseek", "window": 1000000, "maxOutput": 32000, "compactAt": 200000,
+      "usd": [{ "input": 1.32, "cacheRead": 0.044, "cacheWrite": 1.32, "output": 3.96 }]
+    }
+  },
+  "routes": {
+    "main": [{ "model": "deepseek-flash", "effort": "high" }],
+    "pro": [{ "model": "deepseek-v4-pro", "effort": "high" }]
+  }
+}

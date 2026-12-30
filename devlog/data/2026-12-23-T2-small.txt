@@ -1,0 +1,104 @@
+# T2.3 的三件小活和 T2.4 的开场分量。2026-12-23 00:28 到 00:34（本机时间），`deepseek-flash`，在 exam/fence.sh 里，经记账口，提交 6e1f467。
+# 这是当时印出来的字，从会话记录里取回来的，路径换过。三个小仓库、逐条的事件、数据夹没有留。
+# 每一趟的 ms 是考场脚本量的，从起进程到退出；ms 以外的数，下面和记账口逐条对过。
+
+== 三趟：exam/rivals/run.mjs ours <夹>/repo <夹>/task.md small-<名字>-1
+{"agent":"ours","run":"small-question-1","exit":0,"ended":"done","ms":10214,"calls":4,"miss":2307,"hit":5760,"out":1079,"peakUsd":0.002021}
+{"agent":"ours","run":"small-bug-1","exit":0,"ended":"done","ms":12467,"calls":5,"miss":2633,"hit":10240,"out":1243,"peakUsd":0.002343}
+{"agent":"ours","run":"small-feature-1","exit":0,"ended":"done","ms":24718,"calls":8,"miss":3796,"hit":26240,"out":3311,"peakUsd":0.005269}
+== bug
+→ shell {"command":"cd <草稿夹>/small/bug/repo && ls -la && cat src/ranges.js && cat package.json"}
+→ shell {"command":"cd <草稿夹>/small/bug/repo && rg -n \"mergeRanges|ranges\" --glob '!node_modules'"}
+→ shell {"command":"cd <草稿夹>/small/bug/repo && cat test/ranges.test.js && git log --oneline -5 && git status --short"}
+→ edit {"path":"<草稿夹>/small/bug/repo/src/ranges.js","edits":[{"old":"  const sorted = [...ranges].sort();\n  const merged = [];\n  for (const [start, end] of sorted) {\n    const
+→ edit {"path":"<草稿夹>/small/bug/repo/test/ranges.test.js","edits":[{"old":"test('counts each number once', () => assert.equal(covered([[1, 3], [2, 4]]), 4));","new":"test('counts
+→ shell {"command":"cd <草稿夹>/small/bug/repo && npm test"}
+done 做完了 5 0.00234294 {"input":2633,"cacheRead":10240,"cacheWrite":0,"output":1243}
+Fixed both causes in `src/ranges.js`:
+
+- `sort()` without a comparator sorted numbers as strings, so `10` came before `5` (and `[1, 2]` landed between). Now sorts numerically by start, then end.
+- The merge condition `start <= last[1]` only merged overlaps, not adjacent inclusive ranges. Now uses `start <= last[1] + 1`.
+
+Added tests in `test/ranges.test.js` for the unsorted input `[[5, 8], [10, 12], [1, 2]]` and touching ranges `[[1, 2], [3, 4]]` (including a `covered` check). Ran `npm test`: all 5 tests pass. Nothing left open.
+== feature
+→ shell {"command":"ls -la; rg --files"}
+→ read {"path":"count.py"}
+→ shell {"command":"git log --oneline -5; cat a.txt; echo ---; cat b.txt; echo ---; git status"}
+→ edit {"path":"count.py","edits":[{"old":"\"\"\"Count lines, words and characters: python3 count.py FILE...\"\"\"\nimport sys\n","new":"\"\"\"Count lines, words and characters: python3 count.py [--json] FILE...\"\"\"\nimport j
+→ shell {"command":"set -e\ntmp=$(mktemp -d)\nprintf 'hello world\\nsecond line\\n' > \"$tmp/ok.txt\"\nprintf 'héllo wörld\\n' > \"$tmp/utf.txt\"\nprintf '\\xff\\xfe\\x00bad' > \"$tmp/bad.txt\"\nmkdir \"$tmp/adir\"\n\necho \"== 
+→ shell {"command":"tmp=$(mktemp -d ./selftest.XXXXXX) || exit 1\ntrap 'rm -rf \"$tmp\"' EXIT\nprintf 'hello world\\nsecond line\\n' > \"$tmp/ok.txt\"\nprintf 'héllo wörld\\n' > \"$tmp/utf.txt\"\nprintf '\\xff\\xfe\\x00bad' > \"
+→ shell {"command":"tmp=$(mktemp -d ./selftest.XXXXXX) || exit 1\ntrap 'rm -rf \"$tmp\"' EXIT\ngit show HEAD:count.py > \"$tmp/orig.py\"\npython3 \"$tmp/orig.py\" a.txt b.txt > \"$tmp/o1\"\npython3 count.py a.txt b.txt > \"$tmp/
+→ shell {"command":"rm -rf selftest.*; git status --short; cat count.py"}
+done 做完了 8 0.00526944 {"input":3796,"cacheRead":26240,"cacheWrite":0,"output":3311}
+Added `--json` to `count.py`. With it, the script prints one JSON document with a `files` list (`path`, `lines`, `words`, `characters`) and a `total`; unreadable files (missing, directory, invalid UTF-8) get a `path`/`error` entry instead, the remaining files are still counted, and the script exits 1. `--json` is accepted anywhere in the arguments. Without it, the output and behavior are identical to before.
+
+Checked by running the script with both sample files, a missing file, a directory, an invalid-UTF-8 file, and no files, confirming the JSON parses and the exit codes (0 normal, 1 with failures); diffed plain output (single, multiple, and no files) against the original from git and it matched exactly. Nothing is left open; only `count.py` is modified and temporary test files were removed.
+== question
+→ shell {"command":"git log --all --oneline -S 'RETRIES' -- . && printf '\\n--- grep ---\\n' && rg -n 'RETRIES' ."}
+→ shell {"command":"find data -type f -maxdepth 3 -print0 | xargs -0 grep -c 'ERROR' 2>/dev/null | sort -t: -k2,2nr | head -20"}
+→ shell {"command":"git show --stat --format=fuller 1f4ea84 && printf '\\n--- diff ---\\n' && git show --format= --find-renames 1f4ea84 -- lib/net.js"}
+→ shell {"command":"find data -type f -print0 | xargs -0 grep -Hn 'ERROR' | cut -d: -f1 | sort | uniq -c | sort -nr && printf '\\n--- all files ---\\n' && find data -type f -print | sort"}
+→ shell {"command":"git status --short && printf '\\n--- diff ---\\n' && git diff && printf '\\n--- log ---\\n' && git log --all --decorate --oneline --graph -20"}
+→ shell {"command":"git log --all -p -G 'RETRIES.*7' -- . && printf '\\n--- grep all history snapshots for RETRIES ---\\n' && git rev-list --all | while read c; do git grep -n 'RETRIES' \"$c\" -- 2>/dev/null; done | sort -u"}
+done 做完了 4 0.00202146 {"input":2307,"cacheRead":5760,"cacheWrite":0,"output":1079}
+- The commit that changed `RETRIES` to `7` is **`41f63f2ea1e3b7bf6a11ab53b028280976ade814`**, written by **Barbara**. Its message is **“Tune things for the slow office line”**.
+- **`data/tuesday.log`** has the most `ERROR` lines: **160**.
+
+Nothing was changed.
+
+== feature 那一趟，每次调用的用量
+{"input":1386,"cacheRead":0,"cacheWrite":0,"output":43}
+{"input":210,"cacheRead":1408,"cacheWrite":0,"output":88}
+{"input":272,"cacheRead":1664,"cacheWrite":0,"output":1672}
+{"input":174,"cacheRead":3456,"cacheWrite":0,"output":419}
+{"input":151,"cacheRead":3968,"cacheWrite":0,"output":443}
+{"input":911,"cacheRead":4480,"cacheWrite":0,"output":248}
+{"input":178,"cacheRead":5504,"cacheWrite":0,"output":201}
+{"input":514,"cacheRead":5760,"cacheWrite":0,"output":197}
+
+== 不听它自己说的，另外核一遍
+--- independent checks
+[[[1,2],[5,8],[10,12]],[[1,4]],[[-3,2],[20,30],[100,200]],4]
+ M src/ranges.js
+ M test/ranges.test.js
+{
+  "files": [
+    {
+      "path": "a.txt",
+      "lines": 2,
+      "words": 3,
+      "characters": 14
+    },
+    {
+      "path": "nope",
+      "error": "[Errno 2] No such file or directory: 'nope'"
+    },
+    {
+      "path": "b.txt",
+      "lines": 1,
+      "words": 1,
+      "characters": 5
+    }
+  ],
+  "total": {
+    "lines": 3,
+    "words": 4,
+    "characters": 19
+  }
+}
+exit 1
+2 3 14 a.txt
+1 1 5 b.txt
+3 4 19 total
+ M count.py
+
+== 我们库里的账和记账口的日志逐条比：次数，没进缓存的输入/进了缓存的/输出，钱
+small-bug-1 我们 5 次 2633/10240/1243 $0.002343 记账口 5 次 2633/10240/1243 逐条相同
+small-feature-1 我们 8 次 3796/26240/3311 $0.005269 记账口 8 次 3796/26240/3311 逐条相同
+small-question-1 我们 4 次 2307/5760/1079 $0.002021 记账口 4 次 2307/5760/1079 逐条相同
+17 次调用，对不上的 0
+
+== T2.4：题面只有一个词 ok 的一趟，前三次调用的用量和花的钱。头一次的输入就是开场白、五样工具的说明和题面
+{"input":1283,"cacheRead":0,"cacheWrite":0,"output":113} 0.0005205
+{"input":343,"cacheRead":1280,"cacheWrite":0,"output":73} 0.00019817999999999998
+{"input":618,"cacheRead":1664,"cacheWrite":0,"output":311} 0.000568584

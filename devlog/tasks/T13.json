@@ -1,0 +1,73 @@
+{
+  "id": "T13",
+  "title": "查不到用户也起得来",
+  "stage": 6,
+  "owner": "builder",
+  "reviewer": "architect",
+  "depends": [
+    "T11"
+  ],
+  "state": "done",
+  "updated": "2026-12-30",
+  "exits": [
+    {
+      "id": "T13.1",
+      "text": "系统查不到当前用户时（怎么复现写在日志里：挡掉系统查用户的服务再起程序），`bema --help` 照常印出用法；明写 `--fence open` 的会话拿假厂商跑一趟，正常收场。有测试守着，在修之前的代码上是红的",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-29-builder-T13-1.md",
+        "file:test/cli.test.ts",
+        "file:test/fence.test.ts",
+        "`0dede3e`。`cli`“命令行 F5 系统查不到当前用户……”管 `--help` 和 `--fence open` 跑到做完，`fence`“F5 系统查不到当前用户……”管程序里开的 `open` 会话；`HOME` 设着、没有设各一遍。修之前两条都红。怎么复现写在日志里"
+      ]
+    },
+    {
+      "id": "T13.2",
+      "text": "同样查不到时，要起围栏的会话不开：一条命令也没有跑，收场 `broken`，那一句写明是查不到当前用户（契约 F3、F5）；没有留下进程和临时夹。有测试守着，在修之前的代码上是红的",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-29-builder-T13-1.md",
+        "file:test/cli.test.ts",
+        "file:test/fence.test.ts",
+        "`0dede3e`。还是那两条：五种要照那张单子的会话都收场 `broken`，写明查不到当前用户；模型没有叫，命令、外接服务没有起，进程、临时夹没有留。修之前红；只修第一处的时候也红"
+      ]
+    },
+    {
+      "id": "T13.3",
+      "text": "查得到时照旧：`HOME` 指到别处，真的家里该藏的照样读不到（契约 F3）。有测试守着；做一次改坏试验：去掉系统登记的那一处，测试变红",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-29-builder-T13-1.md",
+        "file:test/fence.test.ts",
+        "`fence`“F3 HOME 指到别处……”：登记的那个家和 `HOME` 里的钥匙，命令和 `read` 都读不到，也写不了。去掉系统登记的那一处，测试变红；连它一共改坏 11 处，全红，日志里有表"
+      ]
+    },
+    {
+      "id": "T13.4",
+      "text": "源码里再没有一加载就查当前用户的地方（`src/` 里逐处看过，写进日志）；`npm run check` 过；日志里写明落下以后的文件树哈希",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-29-builder-T13-1.md",
+        "`src/` 里用到 `userInfo`、`homedir` 的五处，日志里逐处写了什么时候才叫；47 份文件挡着用户服务、不设 `HOME`，一份一份单独加载都退 0",
+        "`npm run check` 在 `c1d667a` 上五样都过：测试 706 条，706 过，0 红，0 跳过，250 秒。文件树 `4c1203aea841db2c28400147c35dde236eb0220c`，以后只添了证据和日志；日志写不进自己那一笔的哈希，`agent` 头上的那一个写在交回的消息里"
+      ]
+    },
+    {
+      "id": "T13.5",
+      "text": "整套里时灵时不灵的那几条测试修好（架构窗口 2026-12-29 定的，顺手修）：派活那条 D8“兄弟在路上占着的不算花掉的”改成量契约许的几样，不靠睡觉撞时机；占钱时不看在路上的、把在路上的当成花掉的，两种改坏都红；整套正跑着的时候，这一份文件连跑三十遍，一遍不红。另外红出来的 A8、E8 是同一个毛病的，一起修",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-29-builder-T13-1.md",
+        "file:test/delegate.test.ts",
+        "file:test/resume.test.ts",
+        "file:test/tools.test.ts",
+        "`c1d667a`。D8 改坏三处、A8 和 E8 各改坏一处，各跑三遍，全红。整套反复跑着的时候，`delegate` 整份 30 遍、A8 和 E8 各 30 遍，0 红；同时跑的整套四遍全过。原来的红是怎么来的、改动前后各红几遍，日志里有"
+      ]
+    }
+  ],
+  "blockers": [],
+  "reviewed": {
+    "by": "architect",
+    "date": "2026-12-30"
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist/
+.bema/
+private/
+*.sqlite*
+.env*
+.leaks-local
+.DS_Store

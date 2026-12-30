@@ -1,0 +1,38 @@
+{
+  "name": "bema",
+  "version": "0.0.0",
+  "private": true,
+  "description": "一个小的通用 Agent 底座：一个循环，五样工具，一本流水账",
+  "type": "module",
+  "engines": {
+    "node": ">=26.13.1"
+  },
+  "bin": {
+    "bema": "dist/cli.js"
+  },
+  "exports": {
+    "types": "./dist/index.d.ts",
+    "default": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "prepare": "npm run build",
+    "typecheck": "tsc",
+    "test": "node --test --test-concurrency=3 \"test/**/*.test.ts\" exam/fence.test.ts exam/proxy.test.ts exam/tasks/tasks.test.ts exam/trouble/cases.test.ts exam/trouble/run.test.ts exam/trouble/strict.test.ts exam/trouble/vendor.test.ts",
+    "contract": "node scripts/contract.ts",
+    "status": "node scripts/status.ts",
+    "leaks": "node scripts/leaks.ts",
+    "check": "npm run typecheck && npm test && npm run contract && npm run status && npm run leaks"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  }
+}

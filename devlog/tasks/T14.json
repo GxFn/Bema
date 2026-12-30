@@ -1,0 +1,48 @@
+{
+  "id": "T14",
+  "title": "找不到家目录时说清楚",
+  "stage": 6,
+  "owner": "builder",
+  "reviewer": "architect",
+  "depends": [
+    "T13"
+  ],
+  "state": "done",
+  "updated": "2026-12-30",
+  "exits": [
+    {
+      "id": "T14.1",
+      "text": "`HOME` 没有设、系统又查不到当前用户、也没有写 `--home` 的，命令行印一句说清楚的话：找不到家目录，写 `--home <夹>` 或者设好 `HOME` 再跑。不印调用栈，退出码 2，一次模型也不叫（门面的退出码）。现在印的是系统的错连调用栈，退 1。有测试守着，在修之前的代码上是红的；怎么让系统查不到用户，照 T13 日志里的办法",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T14-1.md",
+        "file:test/cli.test.ts",
+        "`85da179`。`cli`“命令行 HOME 没有设、系统又查不到当前用户……”：没有写 `--home` 的七个命令，写了 `--home`、配置里 `keys` 用 `~` 的，标准错误正好是那一句，退 2，模型没有叫。修之前红：退 1，印调用栈"
+      ]
+    },
+    {
+      "id": "T14.2",
+      "text": "当库用的，同一种情形抛 `UsageError`，不抛系统的错。写了 `--home` 的、设了 `HOME` 的照旧：T13 的测试一条不改就过",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T14-1.md",
+        "file:test/face.test.ts",
+        "`85da179`。`face`“HOME 没有设、系统又查不到当前用户……”：没有写 `home` 的，配置文件、`keys`、`hide` 用 `~` 的，都抛 `UsageError`；都写绝对的照开。修之前红。T13 的测试一条没改，照过。改坏两处，两条都红"
+      ]
+    },
+    {
+      "id": "T14.3",
+      "text": "`npm run check` 全过，日志里写那一刻的文件树哈希",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T14-1.md",
+        "`npm run check` 在 `5b88b68` 上五样都过，文件树 `32701df4da14883af9e2e053b13d5e666f5677d2`；测试条数、用时、负载写在日志里，以后只补了 `AGENTS.md` 一行，添了证据和日志"
+      ]
+    }
+  ],
+  "blockers": [],
+  "reviewed": {
+    "by": "architect",
+    "date": "2026-12-30"
+  }
+}

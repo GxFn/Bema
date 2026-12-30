@@ -1,0 +1,30 @@
+# 换章以后真的 Claude 收不收（T12）。scripts/chapters.ts 那道题，换了模型和价，只跑压低 compactAt 的一种；经同一个记账口
+
+## claude-haiku-5-5
+
+60 份说明，共 233 千字；藏起来的问题 460 个
+{"compactAt":30000,"time":1,"ended":"done","good":460,"chapters":16,"turns":100,"usd":0.165126305,"seconds":916}
+{"compactAt":30000,"time":2,"ended":"done","good":460,"chapters":28,"turns":167,"usd":0.32439467,"seconds":1663}
+
+| compactAt | 答对 | 换了几章 | 几轮 | 花费 | 秒 | 收场 |
+|---|---|---|---|---|---|---|
+| 30000 | 460 / 460 | 16 | 100 | $0.1651 | 916 | done |
+| 30000 | 460 / 460 | 28 | 167 | $0.3244 | 1663 | done |
+exit 0
+
+## claude-sonnet-5-6
+
+60 份说明，共 233 千字；藏起来的问题 460 个
+{"compactAt":30000,"time":1,"ended":"done","good":460,"chapters":0,"turns":9,"usd":0.1414335,"seconds":48}
+
+| compactAt | 答对 | 换了几章 | 几轮 | 花费 | 秒 | 收场 |
+|---|---|---|---|---|---|---|
+| 30000 | 460 / 460 | 0 | 9 | $0.1414 | 48 | done |
+exit 0
+60 份说明，共 233 千字；藏起来的问题 460 个
+{"compactAt":12000,"time":1,"ended":"done","good":460,"chapters":5,"turns":17,"usd":0.318383,"seconds":120}
+
+| compactAt | 答对 | 换了几章 | 几轮 | 花费 | 秒 | 收场 |
+|---|---|---|---|---|---|---|
+| 12000 | 460 / 460 | 5 | 17 | $0.3184 | 120 | done |
+exit 0
