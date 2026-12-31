@@ -122,12 +122,13 @@ test('H1 H2 等机器醒稳的时候，插的话重来那一次就带上，叫�
   assert.deepEqual(said.requests.map(({ last }) => last), ['Do it.', 'Do it.\nIn blue.']);
 });
 
-test('I2 分给子会话的时间，也只数醒着的', async (t) => {
+test('I2 G1 分给子会话的时间，也只数醒着的；那是算出来的，说给它听时最多四位小数', async (t) => {
   const { tick } = dial(t), vendor = await vendorOf(t, ({ first, turn }) => /^Child/.test(first) ? turn === 0 ? call('doze', {}) : say('ok') : turn === 0 ? call('delegate', { tasks: ['Child a.', 'Child b.'] }) : say('Both are back.')), { agent } = stage(t, vendor.config);
-  // 上限一秒二，八成给它们。头一个跑了一秒半，醒着的只有两百毫秒
-  const outcome = await agent.run({ task: 'Give two away.', delegate: { parallel: 1 }, limits: { minutes: 0.02 }, tools: [tool('doze', async () => { tick(200); await sleep(1500); return 'x'; })] }).outcome;
-  assert.deepEqual([outcome.ended, outcome.text, outcome.ms], ['done', 'Both are back.', 400]);
+  // 上限一秒二，八成给它们。两个都跑了一秒半：头一个醒着的只有两百毫秒，后一个分到七百六，醒着六百二，过了八成
+  const awake = [200, 620], outcome = await agent.run({ task: 'Give two away.', delegate: { parallel: 1 }, limits: { minutes: 0.02 }, tools: [tool('doze', async () => { tick(awake.shift()!); await sleep(1500); return 'x'; })] }).outcome;
+  assert.deepEqual([outcome.ended, outcome.text, outcome.ms], ['done', 'Both are back.', 820]);
   assert.equal(only(agent.entries(outcome.session), 'result')[0]!.text, '## Task 1: done\nok\n\n## Task 2: done\nok');
+  assert.match(vendor.requests.at(-2)!.last, /^80% of the 0\.0127 minutes you have is used\./m);
 });
 
 test('B2 连着九百秒只来保活的注释和 ping，算忙，到时候重来；还有新东西来的不掐', async (t) => {

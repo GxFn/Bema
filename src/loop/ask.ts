@@ -5,7 +5,7 @@ import { nameOf } from '../place/index.ts';
 import type { Block, Entry, Of, Scrub, Tokens, ToolSpec } from '../types.ts';
 import { attempt, Patience, price, readBy, warm, type Setup, type Trouble } from '../vendor/index.ts';
 import { clean, type Live } from './live.ts';
-import { groupEnd, hold, lengthOf, pause, topped, type Size } from './money.ts';
+import { groupEnd, hold, lengthOf, pause, tidy, topped, type Size } from './money.ts';
 import { LIMIT_WHY, type End } from './next.ts';
 import { skip, withhold } from './run.ts';
 import * as words from './words.ts';
@@ -97,7 +97,7 @@ const prepare = (live: Live, size: Size): boolean => {
   }
   const { usd, turns, minutes } = live.limits, { store } = live.world, [over] = topped(live, size);
   if (over) { live.tellLast(over); return true; }
-  for (const [share, what] of [[usd && store.spent(live.root).usd / usd, `the money for this session ($${usd})`], [turns && store.turns(live.root) / turns, `the ${turns} replies you have`], [minutes && live.elapsed / minutes / 60_000, `the ${minutes} minutes you have`]] as const) {
+  for (const [share, what] of [[usd && store.spent(live.root).usd / usd, `the money for this session ($${tidy(usd ?? 0)})`], [turns && store.turns(live.root) / turns, `the ${turns} replies you have`], [minutes && live.elapsed / minutes / 60_000, `the ${tidy(minutes ?? 0)} minutes you have`]] as const) {
     const text = words.NEARLY(what);
     if (share && share >= 0.8 && !live.entries.some((entry) => entry.kind === 'input' && entry.text === text)) { live.tell(text); told = true; }
   }

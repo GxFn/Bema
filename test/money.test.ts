@@ -155,6 +155,22 @@ test('G1 H7 时钟往回拨过，一批到了顶的照样接得上：改上限�
   assert.equal((await agent.resume(session, { groupUsd: 0.5 }).outcome).ended, 'done');
 });
 
+test('G1 上限是算出来的，带着一长串尾巴：用到八成的提醒、新一章的开头、why、接着跑的报错里，都最多印四位小数', async (t) => {
+  const [cap, higher] = [0.1 - 3.6e-16, 0.2 - 3.6e-16], tools = [peek], spent = (output: number) => ({ ...call('peek', {}), tokens: { input: 1000, output } });
+  assert.deepEqual([`${cap}`, `${higher}`], ['0.09999999999999964', '0.19999999999999965']);
+  const note = say(['Goal', 'Findings', 'Changes', 'Unfinished', 'Next'].map((head) => `## ${head}\nx`).join('\n')), vendor = await vendorOf(t, (seen) => /Write the handover/.test(seen.last) ? note : [spent(68_000), spent(14_000)][seen.n] ?? say('Done.'));   // 头一次花到八成二，第二次只剩一点零头
+  Object.assign(vendor.config.models[MODEL]!, { maxOutput: 1000, usd: [{ input: 0.03, cacheRead: 0.0006, cacheWrite: 0.03, output: 1.2 }] });
+  const { agent } = stage(t, vendor.config), { session, cause, why } = await agent.run({ task: 'Do it.', tools, limits: { usd: cap } }).outcome;
+  assert.match(vendor.requests[1]!.last, /^80% of the money for this session \(\$0\.1\) is used\./m);
+  assert.deepEqual([cause, /；现在的上限 \$0\.1$/.test(why)], ['usd', true], why);
+  assert.throws(() => agent.resume(session, { tools }), /usd 的上限到了顶（0\.1）/);
+  const later = await agent.resume(session, { tools, limits: { usd: higher }, network: 'off' }).outcome;   // 换了围栏，开新的一章
+  assert.match(vendor.requests.at(-1)!.last, /Money left for this session: \$0\.10 of \$0\.2$/m);
+  const group = await agent.run({ task: 'Do it.', tools: [], group: 'all', groupUsd: cap / 100 }).outcome;
+  assert.deepEqual([later.ended, group.cause, /；现在的上限 \$0\.001$/.test(group.why)], ['done', 'group', true], group.why);
+  assert.deepEqual(vendor.requests.filter(({ raw }) => /\d\.\d{5}/.test(raw)), []);
+});
+
 test('B6 G2 厂商答完了却没有报用量，或者报的是零：照送的和答的长度估，标成估的，一批的上限照样管得住', async (t) => {
   for (const [name, first, last] of [['两处都没有', undefined, undefined], ['都报零', { input_tokens: 0, output_tokens: 0 }, { output_tokens: 0 }], ['只报了输入', { input_tokens: 900, output_tokens: 1 }, undefined], ['只报了输出', undefined, { output_tokens: 10_000 }]] as const) {
     const { config } = await rawVendor(t, () => [head(first as object), ...words(0, 'word '.repeat(4000)), ...tail('end_turn', last as object)]), { agent, home } = stage(t, config), ends: string[] = [];
@@ -310,11 +326,11 @@ test('G5 没有写价的先开了工，一批后来才有的上限：不再叫�
   const config = { ...vendor.config, models: { ...vendor.config.models, free: { ...free, as: MODEL } }, routes: { ...vendor.config.routes, free: [{ model: 'free', effort: 'high' as const }] } }, { agent, home } = stage(t, config);
   const tools = [{ ...peek, name: 'gate', run: async () => { await opened; return 'ok'; } }], early = agent.run({ task: 'Free.', route: 'free', group: 'all', tools });
   await until(() => vendor.requests.length === 1);
-  await agent.run({ task: 'Priced.', group: 'all', groupUsd: 1, tools: [] }).outcome;
+  await agent.run({ task: 'Priced.', group: 'all', groupUsd: 0.1 + 0.2, tools: [] }).outcome;
   open();
   const { session, ended, cause, why, usd } = await early.outcome;
   assert.deepEqual([ended, cause, usd, vendor.requests.length], ['limit', 'group', 0, 2]);
-  assert.match(why, /这一批后来有了上限 \$1，可是模型 free 没有写价/);
+  assert.match(why, /这一批后来有了上限 \$0\.3，可是模型 free 没有写价/);
   // 要接着跑，先写上价，再给这一批更高的上限：少一样都不许
   assert.throws(() => agent.resume(session, { tools, groupUsd: 2 }), /模型 free 没有写价/);
   await agent.close();

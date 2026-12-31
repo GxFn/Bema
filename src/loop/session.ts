@@ -14,7 +14,7 @@ import { turnPage } from './chapter.ts';
 import { DELEGATE, delegateTool, termsOf } from './delegate.ts';
 import { FINISH, finishTool, unwrap } from './finish.ts';
 import { clean, limitsOf, Live, movedAt, whereOf, type Spec, type World } from './live.ts';
-import { usdNeeded } from './money.ts';
+import { tidy, usdNeeded } from './money.ts';
 import { barred, lastCause, LIMIT_WHY, next, timesTold, topsOf, type End } from './next.ts';
 import { noteTools } from './notes.ts';
 import { answerOf, endOf, outcomeOf } from './outcome.ts';
@@ -109,12 +109,13 @@ interface From { parent: string; moved: number }
 /** 开一个会话。用法不对的当场抛错，一次模型也不叫 */
 export const start = (world: World, spec: SessionSpec, from?: From): Run => {
   const { store, setup } = world, { tools = Object.values(builtin), checkTimes = 3 } = spec, id = spec.id ?? `${stamp()}-${randomBytes(3).toString('hex')}`;
-  onlyKnown('run', spec, { id: true, task: true, route: true, system: true, tools: true, cwd: true, fence: true, network: true, trustProject: true, skills: true, mcp: true, limits: true, group: true, groupUsd: true, result: true, check: true, checkTimes: true, delegate: true, remember: true });
+  onlyKnown('run', spec, { id: true, task: true, route: true, system: true, tools: true, cwd: true, fence: true, network: true, trustProject: true, skills: true, mcp: true, limits: true, group: true, groupUsd: true, result: true, check: true, checkTimes: true, answer: true, delegate: true, remember: true });
   onlyKnown('delegate', spec.delegate, { route: true, parallel: true });
   sane(spec);
   if (!spec.task.trim()) throw new UsageError('题面是空的');
   if (!from && !/^\w[\w.-]{0,99}$/.test(id)) throw new UsageError(`会话号 ${id} 不合规矩：只许字母、数字、点、横线、下划线，不能用点和横线开头，不超过 100 个字`);
   if (!(Number.isInteger(checkTimes) && checkTimes > 0)) throw new UsageError(`checkTimes 要一个大于零的整数，给的是 ${checkTimes}`);
+  oneOf('answer', spec.answer, 'reply', 'tool');
   if (store.session(id)) return again(world, id, spec, from);
   const cwd = cwdOf(spec);
   if (cwd !== undefined) homeOf(setup, cwd);
@@ -143,7 +144,7 @@ export const start = (world: World, spec: SessionSpec, from?: From): Run => {
   usable(setup, { ...spec, route }, limits, spec.group, spec.groupUsd ?? store.capOf(spec.group));
   const kept: Spec = clean(setup, {
     task: spec.task, route, system: spec.system, cwd, fence, network: network ?? 'local',
-    tools: tools.map((tool) => ({ name: tool.name, own: own(tool) })), limits, groupUsd: spec.groupUsd, check: spec.check !== undefined, checkTimes, result, delegate: spec.delegate, trustProject, skills, mcp: serversIn(mcp), remember,
+    tools: tools.map((tool) => ({ name: tool.name, own: own(tool) })), limits, groupUsd: spec.groupUsd, check: spec.check !== undefined, checkTimes, result, answer: spec.answer, delegate: spec.delegate, trustProject, skills, mcp: serversIn(mcp), remember,
   });
   const mine = store.tx(() => {
     if (store.session(id)) return false;   // 上面查的时候还没有，别的进程抢先开了
@@ -172,15 +173,15 @@ const relimit = ({ store, setup }: World, id: string, spec: Spec, entries: Entry
 };
 
 /** 开会话时就定死的几样，作数的是什么：没写的照默认（契约 H8） */
-const inForce = ({ route, system, skills = [], delegate, remember, trustProject = false }: Spec) => ({ route, system, skills, delegate: delegate && termsOf(route, delegate), remember, trustProject });
+const inForce = ({ route, system, skills = [], answer = 'reply', delegate, remember, trustProject = false }: Spec) => ({ route, system, skills, answer, delegate: delegate && termsOf(route, delegate), remember, trustProject });
 /** 同一个号再开一次（契约 H8）：收了场、没换地方的，把结果原样交回；不然接着跑，和存着的不一样的用这次的 */
 const again = (world: World, id: string, spec: SessionSpec, from?: From) => reopen(world, id, (kept, entries, end) => {
   if (from && world.store.session(id)!.parent !== from.parent) throw new UsageError(`会话号 ${id} 早有别的会话用了`);   // 不是自己派的，不取它的答案（契约 I4）
   const said = (value: unknown) => value === undefined ? '' : JSON.stringify(clean(world.setup, value));
   if (kept.task !== clean(world.setup, spec.task)) throw new UsageError(`会话 ${id} 开过了，题面和这次的不一样。换一个号；要接着说，用 resume`);
   if (said(kept.result) !== said(spec.result)) throw new UsageError(`会话 ${id} 开过了，结果的格式 result 和这次的不一样。换一个号`);
-  const { route, system, skills, delegate, remember, trustProject } = spec, { group } = world.store.session(id)!;
-  const written: Partial<Spec> = clean(world.setup, { route, system, skills: skills?.map((folder) => here(folder)), delegate, remember, trustProject });   // 没写的，过一遍 JSON 就没有了
+  const { route, system, skills, answer, delegate, remember, trustProject } = spec, { group } = world.store.session(id)!;
+  const written: Partial<Spec> = clean(world.setup, { route, system, skills: skills?.map((folder) => here(folder)), answer, delegate, remember, trustProject });   // 没写的，过一遍 JSON 就没有了
   const had = inForce(kept), now = inForce({ ...kept, ...written }), other = (Object.keys(written) as (keyof typeof had)[]).find((name) => said(now[name]) !== said(had[name]));
   if (other) throw new UsageError(`会话 ${id} 开过了，${other} 和这次的不一样，那是开会话时就定死的。换一个号`);
   if (spec.group !== undefined && spec.group !== group) throw new UsageError(`会话 ${id} 开过了，${group === null ? '没有算在哪一批里' : `算在 ${group} 这一批里`}，和这次写的 ${spec.group} 不一样。换一个号`);
@@ -224,7 +225,7 @@ const reopen = (world: World, id: string, decide: (spec: Spec, entries: Entry[],
     if (end?.ended === 'limit' && end.cause !== 'truncated') {
       const short = topsOf(entries, spec.limits, end.cause!).flatMap((what) => {
         const [old, given] = what === 'group' ? [store.capOf(group, end.id), cap] : [had[what as keyof Limits], limits[what as keyof Limits]];
-        return given! > old! ? [] : [`${what} 的上限到了顶（${old}）`];
+        return given! > old! ? [] : [`${what} 的上限到了顶（${tidy(old!)}）`];
       });
       if (short.length > 0 && child) { store.free(id); return null; }   // 没有更高的可给了，它交过的那份照收（契约 I4）
       if (short.length > 0) throw new UsageError(`会话 ${id} 上次是 ${short.join('，')}，接着跑${short.length > 1 ? '都' : ''}要给一个更高的`);
@@ -452,7 +453,7 @@ const takeIn = async (live: Live, calls: Call[], last: Cause | null): Promise<En
 /** 要以 done 收场的，一步步来（契约 D9）。交回 null 是还收不了，接着跑。last：只剩这一次的，不再问它（契约 D8）。hand：finish 交上来的，话写在它的结果里 */
 const close = async (live: Live, last: Cause | null, hand?: { call: Call; result: unknown }): Promise<End | null> => {
   const said = (text: string) => timesTold(live.entries, text, live.spec.result !== undefined);
-  const refuse = (text: string) => { if (hand) say(live, [failed(live, hand.call, text)]); else live.tell(text); return null; }, also = hand ? '' : `\n${words.WHOLE}`;
+  const refuse = (text: string) => { if (hand) say(live, [failed(live, hand.call, text)]); else live.tell(text); return null; }, also = hand || live.spec.answer === 'tool' ? '' : `\n${words.WHOLE}`;
   if (live.spec.result && !hand) {
     if (last) return { ended: 'limit', cause: last, why: `${LIMIT_WHY[last]}，格式化的结果没有交` };
     return said(words.HAND_IN) < 2 ? refuse(words.HAND_IN) : { ended: 'no_result', why: '催了两次，格式化的结果还是没有交' };

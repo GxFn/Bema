@@ -1,0 +1,78 @@
+{
+  "id": "T16",
+  "title": "靠工具交的会话；钱的写法；许可证；第一版的版本号",
+  "stage": 7,
+  "owner": "builder",
+  "reviewer": "architect",
+  "depends": [
+    "T15"
+  ],
+  "state": "done",
+  "updated": "2026-12-30",
+  "exits": [
+    {
+      "id": "T16.1",
+      "text": "开会话的选项 `answer`（契约门面、D9、D11）。写 `tool` 的：收场第 3、4 步退回去的话，末尾不添“留下的只有最后一次回复”那一句；没写的、写 `reply` 的照旧添。写了别的值当场报用法错。接着跑照开会话时定的。两边各有测试，测试看的是送给假厂商的原文",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T16-1.md",
+        "file:src/loop/session.ts",
+        "file:test/finish.test.ts",
+        "file:test/resume.test.ts",
+        "`finish`“D9 D11 answer 写 tool 的……”：没写的、`reply`、`tool` 各跑一遍，比的是送给假厂商的原文，后台还有活、核验没过、接着跑以后核验又没过，三处都比；`finish`“D9 answer 只认 reply、tool……”：写错的当场报用法错，一次模型没叫。同号再开写了不一样的抛错，由 `resume` 的 H8 那一条守。改坏六处都红"
+      ]
+    },
+    {
+      "id": "T16.2",
+      "text": "`why` 里、说给模型的话里的钱，最多印到小数点后四位（契约 G1）。上限给 `0.1 - 3.6e-16` 这样算出来的数，印出来没有长尾巴。有测试",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T16-1.md",
+        "file:src/loop/money.ts",
+        "file:test/money.test.ts",
+        "file:test/sleep.test.ts",
+        "`money`“G1 上限是算出来的……”：上限给 `0.1 - 3.6e-16`，用到八成的提醒、新一章的开头、会话和一批的 `why`、接着跑的报错里都印成 `$0.1` 这样；没有写价的那一句由“G5 没有写价的先开了工……”守。改坏五处都红",
+        "契约 G1 后来把分钟也收进来：用到八成的提醒里，分给子会话的分钟印成 `0.0127`，由 `sleep`“I2 G1 分给子会话的时间……”守，代码没改以前这条断言是红的"
+      ]
+    },
+    {
+      "id": "T16.3",
+      "text": "许可证用 MIT：根上添 `LICENSE`，版权那一行的名字由所有者定，照交代里写的；`package.json` 写 `\"license\": \"MIT\"`。打出来的包里带着它。这个名字只出现在 `LICENSE` 里：`npm run leaks` 对这一个文件不查各人自己列的词（AGENTS），路径、邮箱、密钥照查；别的文件、提交说明里出现，照旧报",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T16-1.md",
+        "file:LICENSE",
+        "file:package.json",
+        "file:scripts/leaks.ts",
+        "file:test/pack.test.ts",
+        "file:test/scripts.test.ts",
+        "所有者在实现窗口的会话里点了头（2026-12-30）。打出来的包里带着 `LICENSE`，由 `pack` 那一条守。防漏的例外由 `scripts`“防漏对根上的 LICENSE……”守：路径正好是 `LICENSE` 的不查各人自己列的词，路径、邮箱、密钥照查；别的文件、别的夹里叫这个名字的、文件名、提交说明，照旧报。改坏六处都红"
+      ]
+    },
+    {
+      "id": "T16.4",
+      "text": "`package.json` 的版本号改成 `0.1.0`。README 跟着改两处：直连 Claude 试过没有，照 T12 真叫的那一回如实写；装法添一种，从仓库地址钉住版本装（依据 E17）。不打标签，不推送",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T16-1.md",
+        "file:README.md",
+        "file:package.json",
+        "从本机的 git 地址钉住一个提交，装进空项目，实测（`6cb6b00`，收成一笔以前的）：7 秒，版本 `0.1.0`，`npx bema` 退 2，`import('bema')` 引得到。没有打标签，没有推送"
+      ]
+    },
+    {
+      "id": "T16.5",
+      "text": "`npm run check` 全过，测试不少于 717 条，没有红的、没有跳过的。日志里写那一刻文件树的哈希、用时、负载",
+      "met": true,
+      "evidence": [
+        "file:devlog/journal/2026-12-30-builder-T16-1.md",
+        "`npm run check` 五样都过，文件树 `a5e7345e9d60b59f18792d63e1b629719a445bf9`，T16 的内容都在里面：721 条，721 过，0 红，0 跳过，166 秒，一分钟负载开跑时 4.2、最高 50。收成的这一笔和它只差 `devlog/` 里的日志和这份任务单。前两遍见日志"
+      ]
+    }
+  ],
+  "blockers": [],
+  "reviewed": {
+    "by": "architect",
+    "date": "2026-12-30"
+  }
+}

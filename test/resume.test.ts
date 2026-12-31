@@ -677,9 +677,9 @@ test('H8 同一个号再开一次，开会话时就定死的几样写了又不�
   writeFileSync(join(skills, 'SKILL.md'), '---\nname: one\ndescription: The first.\n---\n');
   symlinkSync(skills, link);
   const cases: [stored: object, same: object[], other: object[]][] = [
-    [{}, [{ route: 'main', trustProject: false, skills: [] }, { system: undefined }], [{ route: 'other' }, { system: 'Be long.' }, { system: '' }, { skills: [skills] }, { delegate: {} }, { remember: 'here' }, { remember: '' }, { trustProject: true }]],
-    [{ system: 'Be brief.', trustProject: true, skills: [skills], delegate: {}, remember: 'here' }, [{}, { system: 'Be brief.', trustProject: true, skills: [link], delegate: { parallel: 4, route: 'main' }, remember: 'here' }],
-      [{ system: '' }, { trustProject: false }, { skills: [] }, { delegate: { parallel: 2 } }, { delegate: { route: 'other' } }, { remember: 'there' }]],
+    [{}, [{ route: 'main', trustProject: false, skills: [], answer: 'reply' }, { system: undefined }], [{ route: 'other' }, { system: 'Be long.' }, { system: '' }, { skills: [skills] }, { answer: 'tool' }, { delegate: {} }, { remember: 'here' }, { remember: '' }, { trustProject: true }]],
+    [{ system: 'Be brief.', trustProject: true, skills: [skills], answer: 'tool', delegate: {}, remember: 'here' }, [{}, { system: 'Be brief.', trustProject: true, skills: [link], answer: 'tool', delegate: { parallel: 4, route: 'main' }, remember: 'here' }],
+      [{ system: '' }, { trustProject: false }, { skills: [] }, { answer: 'reply' }, { delegate: { parallel: 2 } }, { delegate: { route: 'other' } }, { remember: 'there' }]],
     [{ system: '', delegate: { parallel: 2 } }, [{ system: '' }, { delegate: { route: undefined, parallel: 2 } }], [{ system: 'Be long.' }, { delegate: {} }]],
   ];
   for (const [i, [stored, same, other]] of cases.entries()) {

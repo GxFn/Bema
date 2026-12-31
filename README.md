@@ -85,7 +85,7 @@ bema list | show <会话> | cost [--since 2026-01-31]
 
 `list` 里写着 `断了` 的，是程序被杀、机器断电留下的，拿号 `resume` 就接着做。收场的时候，它起的进程一个不留（`--fence open` 的，另立了进程组的可能留下：没有围栏，认不出是谁起的）：要一个常驻的服务，叫它写好启动的办法，你自己起。被 `kill -9` 的来不及收：它起的命令接着跑，下一次 `run`、`resume` 不管是哪个会话，一开工就先把它们停掉。
 
-**换模型、加备用的，只改配置。** `models` 里加一样，`routes.main` 里按次序写：前一个不行了用后一个。同一个模型两家都有的，键自己起，`as` 写它在那一家叫什么。Claude 说的是同一种格式，在 `vendors` 里写它的网址和钥匙的名字就行，型号要 4.6 或更新的，更早的不收这种写法；这里只对着照官方文档写的假厂商试过，没有真叫过。
+**换模型、加备用的，只改配置。** `models` 里加一样，`routes.main` 里按次序写：前一个不行了用后一个。同一个模型两家都有的，键自己起，`as` 写它在那一家叫什么。Claude 说的是同一种格式，在 `vendors` 里写它的网址和钥匙的名字就行，型号要 4.6 或更新的，更早的不收这种写法。真叫过的是 `claude-haiku-5-5` 和 `claude-sonnet-5-6`，请求一条也没有被退回（[成绩](#成绩)里单有一段）；都是经考场的记账口叫的，它会[改几处请求](exam/README.md#真叫模型)。不经它、直接连 Anthropic 的没有试过，别的型号只对着照官方文档写的假厂商试过。
 
 ## 钱和时间
 
@@ -97,7 +97,12 @@ bema list | show <会话> | cost [--since 2026-01-31]
 
 ## 当库用
 
-装进自己的项目：在这里 `npm pack`，再到那边 `npm install <打出来的包>`（npm 会提醒一句 install scripts，不用管）；命令行在那边就是 `npx bema`。只有 ESM：`package.json` 里写 `"type": "module"`，或者文件名用 `.mjs`、`.mts`。TypeScript 写的，Node 直接跑：`node 文件.ts`。一个会话：
+装进自己的项目，两种装法：
+
+- 从仓库地址装，钉住一个提交或者标签：`npm install git+<仓库地址>#<提交或标签>`。npm 装的时候当场编译。
+- 在这里 `npm pack`，再到那边 `npm install <打出来的包>`。
+
+npm 会提醒一句 install scripts，不用管。命令行在那边就是 `npx bema`。只有 ESM：`package.json` 里写 `"type": "module"`，或者文件名用 `.mjs`、`.mts`。TypeScript 写的，Node 直接跑：`node 文件.ts`。一个会话：
 
 ```ts
 import { openAgent } from 'bema';
@@ -126,7 +131,7 @@ agent.run({ task: '哪几样该补货了', cwd: '/path/to/repo', tools: [builtin
 
 几样值得先知道的：
 
-- **自己起号，就能随便断。** `run({ id: 'job-7', … })`：断在半路的，照原样再跑一遍就接着做；收了场的，不管是哪一种，原样交回，不再花钱，只有换了 `cwd`、`fence`、`network` 的不一样：那是换个地方接着做，又会叫模型。写了新的 `groupUsd` 的，一批的上限照改。题面和 `result` 要和上次写得一样；另几样开会话时就定死的（`group`、`route`、`system`、`skills`、`delegate`、`remember`、`trustProject`），写成别的会抛错，不写就照旧。要收了场的接着干，用 `resume`，交回的东西和 `run` 一样；自己的工具和 `check` 要再给一遍：
+- **自己起号，就能随便断。** `run({ id: 'job-7', … })`：断在半路的，照原样再跑一遍就接着做；收了场的，不管是哪一种，原样交回，不再花钱，只有换了 `cwd`、`fence`、`network` 的不一样：那是换个地方接着做，又会叫模型。写了新的 `groupUsd` 的，一批的上限照改。题面和 `result` 要和上次写得一样；另几样开会话时就定死的（`group`、`route`、`system`、`skills`、`answer`、`delegate`、`remember`、`trustProject`），写成别的会抛错，不写就照旧。要收了场的接着干，用 `resume`，交回的东西和 `run` 一样；自己的工具和 `check` 要再给一遍：
 
   ```ts
   agent.resume('job-7', { say: '再补一条测试', limits: { usd: 1 }, tools, check });

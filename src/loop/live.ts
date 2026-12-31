@@ -16,7 +16,7 @@ import { interrupted, lastCall, STOPPED, TIME_UP } from './words.ts';
 export interface World { store: Store; setup: Setup; gate: Gate; unsure: Map<string, string[]> }
 
 /** 开会话时定下的，存进库里，写了就不改 */
-export interface Spec extends Pick<SessionSpec, 'system' | 'cwd' | 'result' | 'delegate' | 'trustProject' | 'skills' | 'remember'> {
+export interface Spec extends Pick<SessionSpec, 'system' | 'cwd' | 'result' | 'answer' | 'delegate' | 'trustProject' | 'skills' | 'remember'> {
   task: string; route: string; fence: Fence; network: Network;
   tools: { name: string; own: boolean }[];     // own：使用者自己的，接着跑时要再给一次
   mcp?: string[];                              // 只记有哪几个服务，接着跑时要再给一次：环境里常有密钥（契约 L3）

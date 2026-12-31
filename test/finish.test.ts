@@ -287,3 +287,24 @@ test('D11 到此为止也照收场的次序：核验不过的接着改；最后�
   assert.deepEqual([owed.outcome.ended, owed.outcome.cause, owed.vendor.requests.length], ['limit', 'turns', 1]);
   assert.match(owed.outcome.why, /格式化的结果没有交/);
 });
+
+test('D9 D11 answer 写 tool 的，后台还有活、核验没过退回去的话，末尾都没有“留下的只有最后一次回复”那一句；没写的、写 reply 的照旧有。接着跑照开会话时定的', async (t) => {
+  const whole = 'Only your last reply is kept as the answer. When you finish again, give the whole answer in it, not only what changed.';
+  for (const answer of [undefined, 'reply', 'tool'] as const) {
+    let handed = false;
+    const publish: Tool = { name: 'publish', description: 'Publish.', input: { type: 'object' }, run: () => { handed = true; return { text: 'Published.', end: true }; } }, more = { tools: [builtin.shell, builtin.job, publish], check: () => handed ? null : 'Nothing is published yet. Use the publish tool.' };
+    const { outcome, vendor, agent } = await play(t, [sh('exec sleep 60', { wait: 0 }), say('Here it is.'), say('Here it is.'), call('publish', {}), say('Here it is.'), call('publish', {})], { ...more, answer });
+    handed = false;
+    const later = await agent.resume(outcome.session, { ...more, say: 'Publish it once more.' }).outcome, tail = answer === 'tool' ? '' : `\n${whole}`, refused = `The answer was checked and is not accepted yet:\nNothing is published yet. Use the publish tool.${tail}`;
+    assert.deepEqual([outcome.ended, later.ended], ['done', 'done'], `${answer}：${outcome.why} ${later.why}`);
+    assert.deepEqual([2, 3, 5].map((n) => vendor.requests[n]!.last), [`These commands are still running:\n- job 1: exec sleep 60\nWait for them or stop them with the job tool. If you finish again without that, they will be stopped.${tail}`, refused, refused], `${answer}`);
+    assert.equal(vendor.requests.some(({ raw }) => raw.includes(whole)), answer !== 'tool', `${answer}`);
+  }
+});
+
+test('D9 answer 只认 reply、tool：写了别的当场报用法错，开过的号也一样；它是开会话时定的，接着跑时写不了。一次模型也不叫', async (t) => {
+  const { agent, vendor, outcome } = await play(t, [say('Done.')], { tools: [] });
+  for (const odd of ['finish', '', null]) for (const id of ['new', outcome.session]) assert.throws(() => agent.run({ id, task: 'Do the work.', tools: [], answer: odd as any }), (error) => error instanceof UsageError && error.message === `answer 只能是 reply、tool，给的是 ${odd}`, `${odd} ${id}`);
+  assert.throws(() => agent.resume(outcome.session, { say: 'More.', answer: 'tool' } as object), (error) => error instanceof UsageError && /^resume 里没有 answer，只有 say、/.test(error.message));
+  assert.equal(vendor.requests.length, 1);
+});

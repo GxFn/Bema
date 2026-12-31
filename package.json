@@ -1,7 +1,8 @@
 {
   "name": "bema",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "一个小的通用 Agent 底座：一个循环，五样工具，一本流水账",
   "type": "module",
   "engines": {

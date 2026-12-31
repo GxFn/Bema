@@ -17,7 +17,7 @@ export const EMPTY = 'Your last reply was empty. If the task is done, say so in 
 export const STALE = 'The last calls brought nothing new: the same calls with the same results. Try something different, or finish and say what is in the way.';
 export const SAME = 'You have run the same command again and again. If you are waiting for something, wait for it inside one command. If not, do something different.';
 export const RUNNING = 'These commands are still running:';
-/** 收场时交出去的，只有它最后那一次回答。退回去再说的那一句要是只说补了什么，前面答的就没人看得到 */
+/** 收场时交出去的，只有它最后那一次回答。退回去再说的那一句要是只说补了什么，前面答的就没人看得到。靠工具交的不说：会引它把该交的写在话里（契约 D9） */
 export const WHOLE = 'Only your last reply is kept as the answer. When you finish again, give the whole answer in it, not only what changed.';
 export const CHANGED = 'The session was interrupted and is going on now. These files are not as they were when you last read or wrote them:';
 export const LOST = 'The session was interrupted and is going on now. This is what became of the background commands:';

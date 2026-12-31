@@ -45,7 +45,7 @@ test('打包，装进一个新项目：照抄二十行以内的例子和那一�
   mkdirSync(project); mkdirSync(join(base, 'shelf'));
   const { stdout: packed } = await run('npm', ['pack', '--json', '--pack-destination', base], { cwd: repo, env: { ...process.env, ...env } });
   const [{ filename, files }] = JSON.parse(packed.slice(packed.indexOf('['))) as [{ filename: string; files: { path: string }[] }];
-  assert.deepEqual(files.map(({ path }) => path).filter((path) => !path.startsWith('dist/')).toSorted(), ['README.md', 'package.json']);
+  assert.deepEqual(files.map(({ path }) => path).filter((path) => !path.startsWith('dist/')).toSorted(), ['LICENSE', 'README.md', 'package.json']);
   writeFileSync(join(project, 'package.json'), '{ "name": "mine", "private": true, "type": "module" }');
   await run('npm', ['install', '--registry', await registryOf(t, join(base, 'shelf'), env), '--ignore-scripts', '--no-audit', '--no-fund', join(base, filename)], { cwd: project, env });
   // 照例子里的那一份配置，只把厂商换成假的

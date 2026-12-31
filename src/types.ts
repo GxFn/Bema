@@ -29,6 +29,7 @@ export interface SessionSpec {
   group?: string; groupUsd?: number;         // 一批：同名的会话合计最多花多少，跨进程、跨天都算在一起；上限存在库里，不写的照库里的（G1）
   result?: JsonSchema;                       // 要格式化的结果
   check?: Check; checkTimes?: number;        // 核验，和最多退回几次，默认 3
+  answer?: 'reply' | 'tool';                 // 答案在哪。默认 reply：最后一次回复。tool：靠工具交（D11），见 D9
   delegate?: { route?: string; parallel?: number };   // 许它自己派子会话：走哪条路由，默认和自己一样；同时几个，默认 4
   remember?: string;                         // 许它用记忆，写范围：general，或者项目的名字
 }

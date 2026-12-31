@@ -3,7 +3,7 @@ import { boxed, chapterOf, chapterText, reachOf, recordOf, sizeOf, spoke, tokens
 import type { Entry, Of } from '../types.ts';
 import { reach, type Reply } from './ask.ts';
 import { copiesOf, forcedBy, type Live } from './live.ts';
-import { groupEnd, lengthOf, type Size } from './money.ts';
+import { groupEnd, lengthOf, tidy, type Size } from './money.ts';
 import { idleWhy, leaked, LIMIT_WHY, type End } from './next.ts';
 import * as words from './words.ts';
 
@@ -75,7 +75,7 @@ const factsOf = (live: Live, because: Because): string[] => {
     ...copies.flatMap((copy) => list(`changed in the earlier copy in ${copy.cwd}`, touched(copy, true))),
     ...list('changed', changed), ...list('read', touched(here, false).filter((path) => !changed.includes(path))),
     ...(running.length > 0 ? [`Still running in the background: ${running.map(({ id, command }) => `job ${id} (${command.slice(0, 200)})`).join(', ')}`] : []),
-    ...(usd !== undefined ? [`Money left for this session: $${Math.max(0, usd - live.world.store.spent(live.root).usd).toFixed(2)} of $${usd}`] : []),
+    ...(usd !== undefined ? [`Money left for this session: $${Math.max(0, usd - live.world.store.spent(live.root).usd).toFixed(2)} of $${tidy(usd)}`] : []),
   ];
 };
 

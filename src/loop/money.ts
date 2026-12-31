@@ -47,10 +47,12 @@ export const topped = (live: Live, size: Size): Cause[] => {
   const spent = lacks(live, { purpose: 'turn', size, last: false }), poor = spent === 'turns' && lacks(live, { purpose: 'handover', size, last: false });   // 写交接的不占轮数，看得出钱够不够
   return [...live.time.signal.aborted ? ['minutes'] as const : [], ...spent ? [spent] : [], ...poor ? [poor] : []];
 };
+/** 钱和分钟的上限印给人看、说给模型听，最多四位小数（契约 G1）：常是算出来的，照原数印带着一长串尾巴 */
+export const tidy = (cap: number) => Number(cap.toFixed(4));
 /** 接着跑时还要添的，照这么多字节多算：人的话照一千个（契约 G3），引号、反斜杠、换行送出去要两个字节；程序自己的几句（写交接的、说用到八成的）几百个 */
 const MORE = 2500;
 /** 写给人看的：上限至少给到多少才走得动。照着给就真要走得动，所以往上进；也总比现在的高，不然不许接（契约 H7） */
-const atLeast = (model: string, whose: string, usd: number, cap: number) => `用 ${model} 走一步，${whose}的上限至少要 $${(Math.ceil(Math.max(usd, cap + 1e-4) * 1e4) / 1e4).toFixed(4)}；现在的上限 $${cap}`;
+const atLeast = (model: string, whose: string, usd: number, cap: number) => `用 ${model} 走一步，${whose}的上限至少要 $${(Math.ceil(Math.max(usd, cap + 1e-4) * 1e4) / 1e4).toFixed(4)}；现在的上限 $${tidy(cap)}`;
 /** 会话那一层的。走一步，是叫这一次，还留得下最后一次：再少，lacks 就说不够。从头再开一个也得够。asked：没问成的那一问。不给，就是接着往下问 */
 export const usdNeeded = (live: Live, asked?: Size) => {
   const { entries, opening: { system, tools }, limits: { usd }, line: { line, model } } = live, size = asked ?? sizeOf(entries, { system, tools });
@@ -60,7 +62,7 @@ export const usdNeeded = (live: Live, asked?: Size) => {
 /** 一批的钱不够了，没问成的是 size。占着的是照最坏的算的，和花掉的差得多，都写明 */
 export const groupEnd = ({ world: { store }, group, line: { line, model } }: Live, size: Size): End => {
   const { usd, spent } = store.takenBy(group!), cap = store.capOf(group)!, { worst, topOut } = costOf(model, { ...size, fresh: size.fresh + MORE });
-  if (!model.usd) return { ended: 'limit', cause: 'group', why: `这一批后来有了上限 $${cap}，可是模型 ${line.model} 没有写价，算不出花了多少` };
+  if (!model.usd) return { ended: 'limit', cause: 'group', why: `这一批后来有了上限 $${tidy(cap)}，可是模型 ${line.model} 没有写价，算不出花了多少` };
   return { ended: 'limit', cause: 'group', why: `这一批的钱用到了上限：花了 $${spent.toFixed(4)}，没有报全的照最坏的算，合 $${usd.toFixed(4)}，剩下的不够再叫一次。${atLeast(line.model, '这一批', usd + worst + leastOf(model) * topOut, cap)}` };
 };
 /** 派活时，整棵树花到多少为止（契约 I2）：剩下的八成，也得给上级留够看完回报、再说最后一次的 */
