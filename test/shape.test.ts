@@ -1,7 +1,7 @@
 // 仓库的样子：门面照抄契约，模块只往上依赖，每条契约都有测试。每道检查都故意弄坏一次，看它响。
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, normalize } from 'node:path';
 import { test } from 'node:test';
@@ -84,34 +84,18 @@ test('模块只往上依赖，运行依赖只有两个', () => {
   for (const more of ["import x from 'lodash';", 'import x from "lodash";', "require('lodash')", 'import "lodash";']) assert.equal(crossed([['vendor/index.ts', more]]).length, 1, `多一个包要响：${more}`);
 });
 
-test('两个任务都管的契约，收工的条数里只算一条', () => {
+test('契约里少一条测试，契约覆盖会响；测试名开头的号契约里没有，也响', () => {
   const dir = mkdtempSync(join(tmpdir(), 'bema-shape-'));
   try {
-    for (const part of ['docs', 'devlog/tasks', 'test']) mkdirSync(join(dir, part), { recursive: true });
-    writeFileSync(join(dir, 'docs/contract.md'), ['A1', 'A2', 'A3'].map((id) => `- **${id}　x** y`).join('\n'));
-    for (const [id, text] of [['T1', '契约 A1 到 A2 各有测试'], ['T2', '契约 A2、A3 各有测试']]) writeFileSync(join(dir, `devlog/tasks/${id}.json`), JSON.stringify({ id, state: 'review', exits: [{ text }] }));
-    writeFileSync(join(dir, 'test/a.test.ts'), ['A1', 'A2', 'A3'].map((id) => `test('${id} …', () => {});`).join('\n'));
-    const { status, stdout } = spawnSync(process.execPath, [join(root, 'scripts/contract.ts'), dir], { encoding: 'utf8' });
-    assert.deepEqual([status, stdout.trim()], [0, '契约 3 条都有任务管；收工的、标着达到的 3 条都有测试。']);
-  } finally { rmSync(dir, { recursive: true, force: true }); }
-});
-
-test('收工的任务少一条测试，契约覆盖会响', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'bema-shape-'));
-  try {
-    for (const part of ['docs', 'devlog']) cpSync(join(root, part), join(dir, part), { recursive: true });
-    for (const file of readdirSync(join(dir, 'devlog/tasks'))) {   // 只当 T5 收工了
-      const path = join(dir, 'devlog/tasks', file);
-      const task = JSON.parse(readFileSync(path, 'utf8'));
-      writeFileSync(path, JSON.stringify({ ...task, state: file === 'T5.json' ? 'review' : 'todo', exits: task.exits.map((exit: object) => ({ ...exit, met: false })) }));
-    }
-    mkdirSync(join(dir, 'test'));
-    const ids = ['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'N1', 'N2', 'N3'];
+    for (const part of ['docs', 'test']) mkdirSync(join(dir, part));
+    const ids = ['F1', 'F2', 'N1'];
+    writeFileSync(join(dir, 'docs/contract.md'), ids.map((id) => `- **${id}　x** y`).join('\n'));
     const run = (names: string[]) => {
       writeFileSync(join(dir, 'test/a.test.ts'), names.map((id) => `test('${id} …', () => {});`).join('\n'));
       return spawnSync(process.execPath, [join(root, 'scripts/contract.ts'), dir], { encoding: 'utf8' });
     };
-    assert.equal(run(ids).status, 0);
+    const whole = run(ids);
+    assert.deepEqual([whole.status, whole.stdout.trim()], [0, '契约 3 条都有测试。']);
     const short = run(ids.slice(1));
     assert.equal(short.status, 1);
     assert.match(short.stdout, /契约 F1 /);
@@ -121,13 +105,9 @@ test('收工的任务少一条测试，契约覆盖会响', () => {
       writeFileSync(join(dir, 'test/b.test.ts'), line);
       assert.equal(spawnSync(process.execPath, [join(root, 'scripts/contract.ts'), dir]).status, status, line);
     }
-    // 卡住了的任务，标着达到的出口照查
-    run(ids.slice(1));
     rmSync(join(dir, 'test/b.test.ts'));
-    const path = join(dir, 'devlog/tasks/T5.json'), task = JSON.parse(readFileSync(path, 'utf8'));
-    for (const [met, status] of [[false, 0], [true, 1]] as const) {
-      writeFileSync(path, JSON.stringify({ ...task, state: 'blocked', exits: task.exits.map((exit: object) => ({ ...exit, met })) }));
-      assert.equal(spawnSync(process.execPath, [join(root, 'scripts/contract.ts'), dir]).status, status, `卡住的，met 是 ${met}`);
-    }
+    const extra = run([...ids, 'Z9']);
+    assert.equal(extra.status, 1);
+    assert.match(extra.stdout, /契约里没有 Z9 /);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });

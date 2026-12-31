@@ -24,9 +24,8 @@
     "typecheck": "tsc",
     "test": "node --test --test-concurrency=3 \"test/**/*.test.ts\" exam/fence.test.ts exam/proxy.test.ts exam/tasks/tasks.test.ts exam/trouble/cases.test.ts exam/trouble/run.test.ts exam/trouble/strict.test.ts exam/trouble/vendor.test.ts",
     "contract": "node scripts/contract.ts",
-    "status": "node scripts/status.ts",
     "leaks": "node scripts/leaks.ts",
-    "check": "npm run typecheck && npm test && npm run contract && npm run status && npm run leaks"
+    "check": "npm run typecheck && npm test && npm run contract && npm run leaks"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.25.0",

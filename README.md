@@ -263,7 +263,7 @@ node dist/cli.js run "题面" --cwd <那份克隆> --max-usd 1 --max-minutes 60
 - 花费里有一道 `vuejs__core-9213` 占得特别多，我们的 33 % 都在它身上。
 - 八道出自同一个仓库，看不出换了语言、换成大活会怎样。
 
-每家每趟的原始数：[我们的](devlog/data/2026-12-24-T10-public-30cbe96.jsonl)，[开着自己围栏的](devlog/data/2026-12-24-T10-public-fenced-30cbe96.jsonl)，[四个对手的](exam/baseline/public-1.results.jsonl)。
+每家每趟的原始数：[我们的](docs/data/2026-12-24-T10-public-30cbe96.jsonl)，[开着自己围栏的](docs/data/2026-12-24-T10-public-fenced-30cbe96.jsonl)，[四个对手的](exam/baseline/public-1.results.jsonl)。
 
 **真的 Claude 上的加考。** 不算线，[过关线](docs/standard.md#加考真的-claude不算线)里单有一节。上面两场都在 DeepSeek 上考，它什么都收；这一场看我们的请求 Claude 收不收。还是那十一道公开题，每道五遍，力度 high，套着考场的围栏。只有我们和 Claude Code 两家，另外三家在考场里没有配到 Claude 上。2026-12-30 跑的，我们的代码是 `d1b6474`。
 
@@ -274,13 +274,13 @@ node dist/cli.js run "题面" --cwd <那份克隆> --max-usd 1 --max-minutes 60
 | `claude-sonnet-5-6` | **Bema** | 55 / 55 | $0.0758 | 5 | 46 | 2,133 | 0 |
 | | Claude Code 2.1.347 | 55 / 55 | $0.2002 | 7 | 71 | 18,635 | 每趟 2 |
 
-- **我们的请求一条也没有被退回：** 949 次调用，状态全是 200，token 和记账口逐条对过，一字不差。十一道题里我们没有一趟长到要换章，所以另补了四趟读六十份说明的活，把换章的线压低：换了 49 章，又是 342 次调用，同样一条没有退回，一字不差（[原始数](devlog/data/2026-12-30-T12-chapters.txt)）。
+- **我们的请求一条也没有被退回：** 949 次调用，状态全是 200，token 和记账口逐条对过，一字不差。十一道题里我们没有一趟长到要换章，所以另补了四趟读六十份说明的活，把换章的线压低：换了 49 章，又是 342 次调用，同样一条没有退回，一字不差（[原始数](docs/data/2026-12-30-T12-chapters.txt)）。
 - **每一趟都是正常收场，** 没有到顶的，没有留下进程。
 - **Claude Code 每趟开头那两三次退回是考场造成的：** 记账口不转发测试版的请求头，它自己去掉几样功能再发，不花钱，一趟多一两秒。“每趟几次”只数收下的。
 - **能比的还是只有花费。** 做成率在 Sonnet 上两家全过，在 Haiku 上只差一趟；Haiku 没做成的 11 趟里，9 趟是同一道 `vuejs__core-10522`。每做成一趟的钱，把题和趟重新抽样五千次，九成的范围是 Claude Code 的 0.33–0.69 倍（Haiku）、0.34–0.44 倍（Sonnet）。花费的差别里，开场白占六成（Haiku）、四成（Sonnet）：它一开头就是一万九千 token 上下，每次请求都要带着；其余是它叫得多、写得多。Haiku 上最贵的一道 `vuejs__core-9213`，我们反而多花一成半。
 - **记账口对两家的请求都动过手**（[写在这里](exam/README.md#真叫模型)）：模型、力度、一次最多输出多少由它写死；开场白最前面加一行趟名，后一趟读不到前一趟写的缓存；思考写预算的改成由模型自己定；采样、换价、叫厂商连外面服务的几样参数去掉；图和文档换成一句话。这一场里，后两种一次也没有碰上。
 
-原始数：[Haiku](devlog/data/2026-12-30-T12-claude-haiku-5-5.jsonl)，[Sonnet](devlog/data/2026-12-30-T12-claude-sonnet-5-6.jsonl)。
+原始数：[Haiku](docs/data/2026-12-30-T12-claude-haiku-5-5.jsonl)，[Sonnet](docs/data/2026-12-30-T12-claude-sonnet-5-6.jsonl)。
 
 **坏事。** 25 道，假厂商照脚本演：忙、断流、半条命令、坏的参数、一条命令吐 5 MB、工作目录被删掉。每道三遍，全过。题是我们自己出的，照着我们的契约出，自己过得多不稀奇。同样的题，四个对手各跑一遍，过了 18 到 21 道，[哪几道没过](exam/README.md#公开的坏事题)。
 
@@ -317,7 +317,6 @@ node exam/tasks/run.mjs ours --calls <夹>/calls.jsonl --out <夹> --work /priva
 | [docs/standard.md](docs/standard.md) | 过关线：和四个成熟的 Agent 比，量到多少算过 |
 | [docs/evidence.md](docs/evidence.md) | 依据：上面那些判断靠什么 |
 | [exam/README.md](exam/README.md) | 考场：怎么考，怎么记账 |
-| [devlog/README.md](devlog/README.md) | 开发日志：每个任务做到哪，证据在哪 |
 | [AGENTS.md](AGENTS.md) | 在这里工作的 AI 要守的规矩 |
 
 `npm run check` 跑全部检查：类型、测试、契约覆盖、进度、防漏。
